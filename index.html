@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>木箱价格计算器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+}
+.container {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+  padding: 32px 24px;
+  max-width: 460px;
+  width: 100%;
+  margin: 10px 0 40px;
+}
+h1 {
+  text-align: center;
+  color: #2c3e50;
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  text-align: center;
+  color: #95a5a6;
+  font-size: 12px;
+  margin-bottom: 24px;
+}
+
+/* 单位选择器 */
+.unit-tabs {
+  display: flex;
+  background: #f0f3f7;
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.unit-tab {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #888;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.unit-tab.active {
+  background: #fff;
+  color: #5b8def;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* 分组 */
+.section {
+  margin-bottom: 20px;
+}
+.section-title {
+  font-size: 13px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* 表单 */
+.form-group {
+  margin-bottom: 16px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+label .unit {
+  color: #999;
+  font-weight: 400;
+  font-size: 13px;
+}
+input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid #e8ecf1;
+  border-radius: 10px;
+  font-size: 16px;
+  color: #2c3e50;
+  transition: border-color 0.2s;
+  outline: none;
+  -webkit-appearance: none;
+}
+input:focus {
+  border-color: #5b8def;
+}
+.note {
+  font-size: 11px;
+  color: #e67e22;
+  margin-top: 3px;
+}
+
+/* 结果卡片 */
+.result-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 24px;
+  color: #fff;
+}
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+.result-row:last-child {
+  border-bottom: none;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.25);
+}
+.result-row .label {
+  opacity: 0.85;
+}
+.result-row .value {
+  font-weight: 600;
+  font-size: 15px;
+}
+.result-total .value {
+  font-size: 26px;
+  font-weight: 700;
+}
+.result-detail {
+  font-size: 12px;
+  opacity: 0.65;
+  margin-top: 10px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.error {
+  background: #fff3f3;
+  border: 2px solid #e74c3c;
+  border-radius: 10px;
+  padding: 10px;
+  color: #c0392b;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 16px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>木箱价格计算器</h1>
+  <p class="subtitle">长宽自动加2cm余量 · 六面面积计</p>
+
+  <!-- 单位选择 -->
+  <div class="unit-tabs" id="unitTabs">
+    <button class="unit-tab" data-unit="mm">mm</button>
+    <button class="unit-tab active" data-unit="cm">cm</button>
+    <button class="unit-tab" data-unit="m">m</button>
+  </div>
+
+  <!-- 尺寸 -->
+  <div class="section">
+    <div class="section-title">尺寸</div>
+    <div class="form-group">
+      <label>长 <span class="unit" id="lenUnit">(cm)</span></label>
+      <input type="number" id="length" placeholder="例如：120" step="any" min="0">
+    </div>
+    <div class="form-group">
+      <label>宽 <span class="unit" id="widUnit">(cm)</span></label>
+      <input type="number" id="width" placeholder="例如：80" step="any" min="0">
+      <p class="note" id="marginNote">计算时自动 +2cm</p>
+    </div>
+    <div class="form-group">
+      <label>高 <span class="unit" id="heiUnit">(cm)</span></label>
+      <input type="number" id="height" placeholder="例如：60" step="any" min="0">
+    </div>
+  </div>
+
+  <!-- 材料 -->
+  <div class="section">
+    <div class="section-title">材料</div>
+    <div class="form-group">
+      <label>单价 <span class="unit">(元/m²)</span></label>
+      <input type="number" id="pricePerSqm" placeholder="每平米价格" step="any" min="0">
+    </div>
+  </div>
+
+  <!-- 重量与运费 -->
+  <div class="section">
+    <div class="section-title">质量与运费</div>
+    <div class="form-group">
+      <label>木箱质量 <span class="unit">(kg)</span></label>
+      <input type="number" id="weight" placeholder="木箱重量（公斤）" step="any" min="0">
+    </div>
+    <div class="form-group">
+      <label>运费单价 <span class="unit">(元/kg)</span></label>
+      <input type="number" id="shippingRate" placeholder="每公斤运费" step="any" min="0">
+    </div>
+  </div>
+
+  <!-- 结果 -->
+  <div class="result-card" id="resultCard">
+    <div class="result-row">
+      <span class="label">材料费</span>
+      <span class="value" id="materialCost">¥0.00</span>
+    </div>
+    <div class="result-row">
+      <span class="label">运费</span>
+      <span class="value" id="shippingCost">¥0.00</span>
+    </div>
+    <div class="result-row result-total">
+      <span class="label">合计</span>
+      <span class="value" id="totalCost">¥0.00</span>
+    </div>
+    <div class="result-detail" id="resultDetail"></div>
+  </div>
+
+  <div class="error" id="errorMsg" style="display:none;"></div>
+</div>
+
+<script>
+let currentUnit = 'cm';
+
+const unitConfig = {
+  mm: { label: 'mm', margin: 20, marginLabel: '+20mm', toM: 1000, warnMax: 10000, step: 1, placeholder: ['1200','800','600'] },
+  cm: { label: 'cm', margin: 2,  marginLabel: '+2cm',  toM: 100,  warnMax: 1000,  step: 0.1, placeholder: ['120','80','60'] },
+  m:  { label: 'm',  margin: 0.02, marginLabel: '+0.02m', toM: 1, warnMax: 10, step: 0.01, placeholder: ['1.2','0.8','0.6'] }
+};
+
+const els = {
+  unitTabs: document.getElementById('unitTabs'),
+  length: document.getElementById('length'),
+  width: document.getElementById('width'),
+  height: document.getElementById('height'),
+  pricePerSqm: document.getElementById('pricePerSqm'),
+  weight: document.getElementById('weight'),
+  shippingRate: document.getElementById('shippingRate'),
+  lenUnit: document.getElementById('lenUnit'),
+  widUnit: document.getElementById('widUnit'),
+  heiUnit: document.getElementById('heiUnit'),
+  marginNote: document.getElementById('marginNote'),
+  materialCost: document.getElementById('materialCost'),
+  shippingCost: document.getElementById('shippingCost'),
+  totalCost: document.getElementById('totalCost'),
+  resultDetail: document.getElementById('resultDetail'),
+  errorMsg: document.getElementById('errorMsg')
+};
+
+// 单位切换
+els.unitTabs.addEventListener('click', function(e) {
+  const tab = e.target.closest('.unit-tab');
+  if (!tab) return;
+  const unit = tab.dataset.unit;
+  if (unit === currentUnit) return;
+
+  // 读取当前值并转换
+  const cfgOld = unitConfig[currentUnit];
+  const cfgNew = unitConfig[unit];
+  const l = parseFloat(els.length.value);
+  const w = parseFloat(els.width.value);
+  const h = parseFloat(els.height.value);
+
+  if (!isNaN(l)) els.length.value = (l / cfgOld.toM * cfgNew.toM).toFixed(4);
+  if (!isNaN(w)) els.width.value = (w / cfgOld.toM * cfgNew.toM).toFixed(4);
+  if (!isNaN(h)) els.height.value = (h / cfgOld.toM * cfgNew.toM).toFixed(4);
+
+  currentUnit = unit;
+  updateUI();
+  calc();
+});
+
+function updateUI() {
+  const cfg = unitConfig[currentUnit];
+  document.querySelectorAll('.unit-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-unit="${currentUnit}"]`).classList.add('active');
+
+  els.lenUnit.textContent = `(${cfg.label})`;
+  els.widUnit.textContent = `(${cfg.label})`;
+  els.heiUnit.textContent = `(${cfg.label})`;
+  els.marginNote.textContent = `计算时自动 ${cfg.marginLabel}`;
+
+  els.length.placeholder = `例如：${cfg.placeholder[0]}`;
+  els.width.placeholder = `例如：${cfg.placeholder[1]}`;
+  els.height.placeholder = `例如：${cfg.placeholder[2]}`;
+}
+
+function calc() {
+  const cfg = unitConfig[currentUnit];
+  const l = parseFloat(els.length.value);
+  const w = parseFloat(els.width.value);
+  const h = parseFloat(els.height.value);
+  const price = parseFloat(els.pricePerSqm.value);
+  const weight = parseFloat(els.weight.value);
+  const shipRate = parseFloat(els.shippingRate.value);
+
+  els.errorMsg.style.display = 'none';
+
+  if (isNaN(l) || isNaN(w) || isNaN(h) || isNaN(price)) {
+    els.materialCost.textContent = '¥0.00';
+    els.shippingCost.textContent = '¥0.00';
+    els.totalCost.textContent = '¥0.00';
+    els.resultDetail.innerHTML = '<span>请至少输入尺寸和单价</span>';
+    return;
+  }
+
+  if (l <= 0 || w <= 0 || h <= 0 || price <= 0) {
+    els.materialCost.textContent = '¥0.00';
+    els.shippingCost.textContent = '¥0.00';
+    els.totalCost.textContent = '¥0.00';
+    els.resultDetail.innerHTML = '<span>请输入有效数据</span>';
+    return;
+  }
+
+  if (l > cfg.warnMax || w > cfg.warnMax || h > cfg.warnMax) {
+    els.errorMsg.style.display = 'block';
+    els.errorMsg.textContent = `提示：数值较大，请确认单位是否为${cfg.label}`;
+  }
+
+  // 长宽各加余量
+  const leff = l + cfg.margin;
+  const weff = w + cfg.margin;
+  const heff = h;
+
+  // 六面总面积（当前单位²）
+  const areaRaw = 2 * (leff * weff + leff * heff + weff * heff);
+
+  // 转换为 m²
+  const areaM2 = areaRaw / (cfg.toM * cfg.toM);
+
+  // 材料费
+  const material = areaM2 * price;
+
+  // 运费
+  const shipping = (!isNaN(weight) && weight > 0 && !isNaN(shipRate) && shipRate > 0)
+    ? weight * shipRate
+    : 0;
+
+  // 合计
+  const total = material + shipping;
+
+  els.materialCost.textContent = '¥' + material.toFixed(2);
+  els.shippingCost.textContent = shipping > 0 ? '¥' + shipping.toFixed(2) : '¥0.00';
+  els.totalCost.textContent = '¥' + total.toFixed(2);
+
+  const dimLabel = cfg.label;
+  els.resultDetail.innerHTML = `
+    <span>计算尺寸：${leff.toFixed(cfg === unitConfig.mm ? 0 : 2)} × ${weff.toFixed(cfg === unitConfig.mm ? 0 : 2)} × ${heff.toFixed(cfg === unitConfig.mm ? 0 : 2)} ${dimLabel}</span>
+    <span>表面积：${areaM2.toFixed(4)} m² × ¥${price.toFixed(2)}</span>
+    ${shipping > 0 ? `<span>运费：${weight.toFixed(2)} kg × ¥${shipRate.toFixed(2)}</span>` : ''}
+  `;
+}
+
+[els.length, els.width, els.height, els.pricePerSqm, els.weight, els.shippingRate].forEach(el => {
+  el.addEventListener('input', calc);
+});
+</script>
+
+</body>
+</html>
